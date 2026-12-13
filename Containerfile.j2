@@ -50,7 +50,7 @@ RUN pnpm install --frozen-lockfile && \
 FROM ghcr.io/daemonless/base-exec:${BUILD_BASE_VERSION} AS builder
 
 ARG FREEBSD_ARCH=amd64
-ARG BUILD_PACKAGES="rust pkgconf git-lite FreeBSD-toolchain FreeBSD-openssl-dev zstd FreeBSD-set-devel cmake"
+ARG BUILD_PACKAGES="rust pkgconf git-lite FreeBSD-toolchain FreeBSD-openssl-dev zstd FreeBSD-set-devel cmake gmake"
 
 # Install build dependencies
 RUN pkg update && \
