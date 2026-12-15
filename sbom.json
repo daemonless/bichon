@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-13T14:32:15Z",
+  "generated": "2026-12-15T20:14:34Z",
   "image": "bichon",
   "tags": {
     "latest": {
       "app_version": "2.4.9",
       "arch": "amd64",
-      "generated": "2026-12-13T14:31:37Z",
+      "generated": "2026-12-15T20:14:03Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -259,14 +259,14 @@
               "MPL20"
             ],
             "name": "ca_root_nss",
-            "version": "3.134"
+            "version": "3.135"
           },
           {
             "licenses": [
               "MIT"
             ],
             "name": "curl",
-            "version": "8.23.0_1"
+            "version": "8.24.0"
           },
           {
             "licenses": [
