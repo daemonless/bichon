@@ -50,7 +50,7 @@ RUN pnpm install --frozen-lockfile && \
 FROM ghcr.io/daemonless/base-exec:${BUILD_BASE_VERSION} AS builder
 
 ARG FREEBSD_ARCH=amd64
-ARG BUILD_PACKAGES="rust pkgconf git-lite FreeBSD-toolchain FreeBSD-openssl-dev zstd FreeBSD-set-devel cmake gmake"
+ARG BUILD_PACKAGES="rust pkgconf git-lite FreeBSD-toolchain FreeBSD-openssl-dev zstd FreeBSD-set-devel cmake"
 
 # Install build dependencies
 RUN pkg update && \
@@ -62,8 +62,17 @@ WORKDIR /build
 # web/dist is embedded into the Rust binary at compile time.
 COPY --from=frontend /build/web/dist /build/web/dist
 
-# Build Backend
-RUN cargo build --release --bin bichon-server --bin bichon-cli --bin bichon-admin
+# PIN: FreeBSD libc is already jemalloc; gate out tikv-jemallocator 0.6 until upstream excludes FreeBSD (jemalloc#3055)
+# Linking tikv-jemallocator 0.6 statically interposes libc's private libthr hooks
+# (_malloc_thread_cleanup, _malloc_prefork, _malloc_postfork) and segfaults once
+# worker threads exit. Gate it out on FreeBSD so Rust uses the system allocator.
+RUN sed -i '' 's/cfg(not(target_env = "msvc"))/cfg(all(not(target_env = "msvc"), not(target_os = "freebsd")))/g' \
+        crates/server/Cargo.toml crates/server/src/main.rs && \
+    ! grep -q 'cfg(not(target_env = "msvc"))' crates/server/Cargo.toml crates/server/src/main.rs
+
+# Build Backend and guard against bundled jemalloc hijacking libc's libthr hooks
+RUN cargo build --release --bin bichon-server --bin bichon-cli --bin bichon-admin && \
+    ! readelf -Ws target/release/bichon-server | grep -Eq ' (_malloc_thread_cleanup|_malloc_prefork|_malloc_postfork)$'
 
 # --- Runtime Stage ---
 FROM ghcr.io/daemonless/base-exec:${BASE_VERSION}
@@ -105,7 +114,8 @@ COPY --from=builder /build/target/release/bichon-admin /usr/local/bin/
 COPY root/ /
 RUN chmod +x /daemonless/libexec/bichon
 
-ENV DAEMONLESS_USER=root
+ENV DAEMONLESS_USER=root \
+    MALLOC_CONF="dirty_decay_ms:5000,muzzy_decay_ms:5000"
 CMD ["/daemonless/libexec/bichon"]
 
 # Set permissions
