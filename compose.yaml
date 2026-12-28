@@ -10,6 +10,9 @@ x-daemonless:
   user: "bsd"
   mlock: false
   appjail: true
+  login:
+    user: "admin"
+    password: "admin@bichon"
 
   healthcheck:
     port: 15630
