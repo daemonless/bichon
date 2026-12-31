@@ -4,8 +4,8 @@
 # Source: Containerfile.j2
 # --------------------------------------------------------------------------
 
-ARG BASE_VERSION=15.1
-ARG BUILD_BASE_VERSION=15.1-latest
+ARG BASE_VERSION=15
+ARG BUILD_BASE_VERSION=15-latest
 ARG UPSTREAM_URL="https://api.github.com/repos/rustmailer/bichon/releases/latest"
 ARG UPSTREAM_JQ=".tag_name"
 
@@ -21,7 +21,8 @@ ARG UPSTREAM_JQ
 RUN pkg update && \
     pkg install -y git-lite
 
-RUN BICHON_TAG=$(fetch -qo - "${UPSTREAM_URL}" | jq -r "${UPSTREAM_JQ}") && \
+RUN --mount=type=secret,id=github_token \
+    BICHON_TAG=$(daemonless fetch --jq "${UPSTREAM_JQ}" "${UPSTREAM_URL}") && \
     test -n "${BICHON_TAG}" -a "${BICHON_TAG}" != "null" && \
     echo "Building tag: ${BICHON_TAG}" && \
     git clone --depth 1 -b "${BICHON_TAG}" https://github.com/rustmailer/bichon.git /src && \
@@ -96,7 +97,7 @@ LABEL org.opencontainers.image.title="Bichon" \
       org.opencontainers.image.licenses="GPL-3.0-only" \
       org.opencontainers.image.vendor="daemonless" \
       org.opencontainers.image.authors="daemonless" \
-      io.daemonless.category="Utilities" \
+      io.daemonless.category="Automation & Comms" \
       io.daemonless.port="15630" \
       io.daemonless.arch="${FREEBSD_ARCH}" \
       io.daemonless.upstream-url="${UPSTREAM_URL}" \
