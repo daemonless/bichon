@@ -3,7 +3,7 @@ name: bichon
 x-daemonless:
   title: "Bichon"
   icon: ":material-email:"
-  category: "Utilities"
+  category: "Automation & Comms"
   description: "A lightweight, high-performance Rust email archiver with WebUI."
   upstream_url: "https://github.com/rustmailer/bichon"
   web_url: "https://github.com/rustmailer/bichon"
