@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-31T21:21:15Z",
+  "generated": "2027-01-01T23:44:01Z",
   "image": "bichon",
   "tags": {
     "latest": {
-      "app_version": "2.5.0",
+      "app_version": "2.5.1",
       "arch": "amd64",
-      "generated": "2026-12-31T21:20:33Z",
+      "generated": "2027-01-01T23:43:13Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
